@@ -6,6 +6,12 @@ import (
 	"os"
 )
 
+var allowedOrigins = map[string]bool{
+	"https://michaelreza.com":     true,
+	"https://www.michaelreza.com": true,
+	"https://api.michaelreza.com": true,
+}
+
 func main() {
 	port := os.Getenv("PORT")
 	if port == "" {
