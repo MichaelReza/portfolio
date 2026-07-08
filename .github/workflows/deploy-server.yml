@@ -7,6 +7,10 @@ on:
       - 'server/**'
       - '.github/workflows/deploy-server.yml'
 
+defaults:
+  run:
+    working-directory: ./server
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
