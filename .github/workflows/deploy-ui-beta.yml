@@ -5,7 +5,7 @@ on:
     branches: [ staging, beta ]
     paths:
       - 'ui/**'
-      - '.github/workflows/beta/deploy-ui.yml'
+      - '.github/workflows/deploy-ui-beta.yml'
 
 jobs:
   deploy_firebase:

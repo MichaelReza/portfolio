@@ -5,7 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'server/**'
-      - '.github/workflows/prod/deploy-server.yml'
+      - '.github/workflows/deploy-server.yml'
 
 env:
   REGISTRY: ghcr.io

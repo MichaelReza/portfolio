@@ -5,7 +5,7 @@ on:
     branches: [ main ]
     paths:
       - 'ui/**'
-      - '.github/workflows/prod/deploy-ui.yml'
+      - '.github/workflows/deploy-ui.yml'
 
 jobs:
   build:

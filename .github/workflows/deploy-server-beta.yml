@@ -5,7 +5,7 @@ on:
     branches: [ staging, beta ]
     paths:
       - 'server/**'
-      - '.github/workflows/beta/deploy-server.yml'
+      - '.github/workflows/deploy-server-beta.yml'
 
 env:
   REGISTRY: ghcr.io
