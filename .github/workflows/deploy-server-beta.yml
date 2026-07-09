@@ -13,7 +13,7 @@ defaults:
 
 env:
   REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  IMAGE_NAME: ${{ github.repository }}-server-beta
 
 jobs:
   build-and-push:
@@ -40,16 +40,28 @@ jobs:
       - name: Build and push
         uses: docker/build-push-action@v5
         with:
-          context: .
+          context: ./server
           push: true
           tags: |
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-beta:${{ steps.meta.outputs.tag }}
-            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-beta:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
 
   deploy:
     needs: build-and-push
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Copy deploy files to EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ec2-user
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "server/docker/*"
+          target: "/app"
+          strip_components: 2
+
       - name: Deploy to EC2
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -57,12 +69,10 @@ jobs:
           username: ec2-user
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            echo ${{ secrets.GITHUB_TOKEN }} | docker login ghcr.io -u ${{ github.actor }} --password-stdin
-            docker pull ghcr.io/${{ env.IMAGE_NAME }}-beta:${{ needs.build-and-push.outputs.image_tag }}
-            docker stop portfolio-server-beta || true
-            docker rm portfolio-server-beta || true
-            docker run -d \
-              --name portfolio-server-beta \
-              --restart unless-stopped \
-              -p 80:8080 \
-              ghcr.io/${{ env.IMAGE_NAME }}-beta:${{ needs.build-and-push.outputs.image_tag }}
+            cd /app
+            echo "IMAGE_NAME=${{ env.IMAGE_NAME }}" > .env
+            echo "IMAGE_TAG=${{ needs.build-and-push.outputs.image_tag }}" >> .env
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+            docker compose pull portfolio-server
+            docker compose up -d
+            docker image prune -f
